@@ -34,7 +34,8 @@
    school, picks a fish ahead of it and charges; when its bill reaches the
    prey it slashes its head from side to side, as swordfish do, and the fish
    is stunned: it stops, rolls onto its side and sinks slowly. The swordfish
-   carries on, swings round in a wide turn, comes back to swallow it and
+   carries on, whips round in a tight turn (its whole body snapping into a C,
+   as a real swordfish does whenever it changes direction), comes back to swallow it and
    leaves into the distance. It never goes after the tuna.
 
    Rendering: bodies are projected from their 3D orientation, so they
@@ -852,7 +853,7 @@
     S.active = true; S.side = side; S.len = 6.5 * L;
     S.x = p[0]; S.y = p[1]; S.z = p[2];
     S.course = side < 0 ? rand(-0.3, 0.3) : Math.PI + rand(-0.3, 0.3); S.yaw = S.course; S.pitch = 0;
-    S.s = 1.8 * S.len; S.age = 0; S.phase = 'approach'; S.phaseT = 0; S.prey = null; S.slash = 0; S.tries = 0;
+    S.s = 1.8 * S.len; S.age = 0; S.phase = 'approach'; S.phaseT = 0; S.prey = null; S.slash = 0; S.tries = 0; S.curve = 0;
   }
   function stepSword(dt) {
     var S = sword;
@@ -867,7 +868,7 @@
     var cp = Math.cos(S.pitch), fx = cp * Math.cos(S.course), fy = Math.sin(S.pitch), fz = cp * Math.sin(S.course);
     S.fx = fx; S.fy = fy; S.fz = fz;
     var tip = [S.x + fx * 0.85 * Ls, S.y + fy * 0.85 * Ls, S.z + fz * 0.85 * Ls];
-    var tx, ty, tz, speed = 1.9, rate = 1.6, tail = 16;   // a swordfish is among the fastest fish: all in body lengths per second
+    var tx, ty, tz, speed = 1.9, rate = 4.5, tail = 16;   // a swordfish is among the fastest fish: all in body lengths per second
     if (S.phase === 'approach') {
       // towards the school's centre; then the nearest fish well ahead becomes the prey
       var cx = 0, cy = 0, cz = 0, cnt = 0, best = null, bd = Infinity;
@@ -891,7 +892,7 @@
         S.phase = S.tries < 3 ? 'approach' : 'leave';
       }
       else {
-        tx = pr.x; ty = pr.y; tz = pr.z; speed = 4.6; rate = 3.6; tail = 26;
+        tx = pr.x; ty = pr.y; tz = pr.z; speed = 4.6; rate = 7; tail = 26;
         if (Math.hypot(pr.x - tip[0], pr.y - tip[1], pr.z - tip[2]) < 0.4 * Ls) {
           S.phase = 'slash'; S.phaseT = 0;
           pr.stunned = 9; pr.s *= 0.2; pr.panic = 0;
@@ -905,12 +906,12 @@
       if (S.phaseT > 0.8) { S.phase = 'turn'; S.phaseT = 0; S.slash = 0; S.dir = Math.random() < 0.5 ? 1 : -1; }
     }
     if (S.phase === 'turn') {
-      // carry on for a moment, then swing round in a wide turn back towards the stunned fish
+      // carry on for a moment, then whip round in a tight turn, the body bent into a C, back towards the stunned fish
       var pq = S.prey;
       if (!pq || pq.dead || !(pq.stunned > 0)) S.phase = 'leave';
-      else if (S.phaseT < 0.6) { tx = S.x + fx * Ls; ty = S.y; tz = S.z + fz * Ls; speed = 2.6; rate = 0.8; tail = 18; }
+      else if (S.phaseT < 0.35) { tx = S.x + fx * Ls; ty = S.y; tz = S.z + fz * Ls; speed = 2.6; rate = 0.8; tail = 18; }
       else {
-        tx = pq.x; ty = pq.y; tz = pq.z; speed = 2.2; rate = 2.4; tail = 18;
+        tx = pq.x; ty = pq.y; tz = pq.z; speed = 2.0; rate = 8; tail = 30;
         var ex = pq.x - S.x, ey = pq.y - S.y, ez = pq.z - S.z, ed = Math.hypot(ex, ey, ez) || 1;
         if ((ex * fx + ey * fy + ez * fz) / ed > 0.7) { S.phase = 'eat'; S.phaseT = 0; }
         if (S.phaseT > 12) S.phase = 'leave';
@@ -920,7 +921,7 @@
       var pe = S.prey;
       if (!pe || pe.dead || !(pe.stunned > 0) || S.phaseT > 6) S.phase = 'leave';
       else {
-        tx = pe.x; ty = pe.y; tz = pe.z; speed = 2.0; rate = 3.0; tail = 18;
+        tx = pe.x; ty = pe.y; tz = pe.z; speed = 2.0; rate = 6; tail = 18;
         var mouth = [S.x + fx * 0.5 * Ls, S.y + fy * 0.5 * Ls, S.z + fz * 0.5 * Ls];
         if (Math.hypot(pe.x - mouth[0], pe.y - mouth[1], pe.z - mouth[2]) < 0.3 * Ls) {
           pe.dead = true; pe.stunned = 0; pe.roll = 0; pe.respawn = rand(15, 30);
@@ -930,11 +931,18 @@
     }
     if (S.phase === 'leave') {
       var e = unproject(S.side < 0 ? 1.7 * W : -0.7 * W, H / 2, 1.6 * ZD);
-      tx = e[0]; ty = S.y; tz = e[2]; speed = 3.0; rate = 1.2; tail = 22;
+      tx = e[0]; ty = S.y; tz = e[2]; speed = 3.0; rate = 4; tail = 22;
     }
     if (tx === undefined) { tx = S.x + fx * Ls; ty = S.y; tz = S.z + fz * Ls; }   // between two phases: straight on
     var gx = tx - S.x, gy = ty - S.y, gz = tz - S.z;
-    S.course = wrapAngle(S.course + clamp(wrapAngle(Math.atan2(gz, gx) - S.course) * dt * 2.5, -rate * dt, rate * dt));
+    var c0 = S.course;
+    S.course = wrapAngle(S.course + clamp(wrapAngle(Math.atan2(gz, gx) - S.course) * dt * 8, -rate * dt, rate * dt));
+    // a swordfish turns violently: the whole body snaps into a C towards the inside of the turn,
+    // head and tail swept round together, and straightens again as soon as the turn is done
+    var turnRate = dt > 0 ? wrapAngle(S.course - c0) / dt : 0;
+    var wantCurve = clamp(-0.22 * turnRate, -1.3, 1.3);
+    S.curve = (S.curve || 0) + (wantCurve - (S.curve || 0)) * Math.min(1, dt * 12);
+    if (Math.abs(S.curve) > 0.3) tail = Math.max(tail, 30);   // hard tail strokes drive the turn
     var charging = S.phase === 'charge' || S.phase === 'eat', pm = charging ? 0.8 : 0.45, pr2 = charging ? 2.5 : 0.7;
     var wantPitch = clamp(Math.atan2(gy, Math.hypot(gx, gz)) * (charging ? 1 : 0.8), -pm, pm);
     S.pitch += clamp((wantPitch - S.pitch) * dt * (charging ? 6 : 2), -pr2 * dt, pr2 * dt);
@@ -1070,11 +1078,15 @@
     var an = Math.hypot(fx, fy);
     var nx = an > 1e-4 ? -fy / an : 0, ny = an > 1e-4 ? fx / an : 1;
 
+    // a whole-body bend (e.curve, per body length): the axis follows an arc, head and tail both swept
+    // to the same side; beyond the head (the swordfish's bill) it carries on straight, as a rigid bill would
+    var kc = e.curve || 0;
+    function bendAt(a) { var b = Math.abs(a); return kc * (b <= 0.45 ? b * b / 2 : 0.10125 + 0.45 * (b - 0.45)) * l; }
     var i, maxE = 0, cU = null, tail = null;
     for (i = 0; i < n; i++) {
       var P = prof[i];
       var along = (0.5 - 0.8 * P.t) * l;
-      var wave = Math.sin(e.ph - 2.5 * P.t) * amp * 0.12 * P.t * P.t * l; // body flexes towards the tail
+      var wave = Math.sin(e.ph - 2.5 * P.t) * amp * 0.12 * P.t * P.t * l + bendAt(along / l); // body flexes towards the tail
       var cx = e.x + fx * along + sx * wave, cy = e.y + fy * along + sy * wave, cz = e.z + fz * along + sz * wave;
       var k = scaleAt(cz);
       var scx = W / 2 + (cx - W / 2) * k, scy = H / 2 + (cy - H / 2) * k;
@@ -1094,7 +1106,7 @@
     addPoly(body, area);
 
     // caudal fin: vertical, swinging side to side around the tail base
-    var bend = Math.sin(e.ph - 2.5) * amp;
+    var bend = Math.sin(e.ph - 2.5) * amp + 0.3 * kc;   // the tail follows the bend of the body
     var cb = Math.cos(bend), sb = Math.sin(bend);
     var dxv = -fx * cb + sx * sb, dyv = -fy * cb + sy * sb, dzv = -fz * cb + sz * sb;
     addPoly(spec.caudal.map(function (p) {
@@ -1103,7 +1115,8 @@
     // other fins, fixed to the body
     spec.fins.forEach(function (fin) {
       addPoly(fin.map(function (p) {
-        return project(e.x + (fx * p[0] + ux * p[1] + sx * p[2]) * l, e.y + (fy * p[0] + uy * p[1] + sy * p[2]) * l, e.z + (fz * p[0] + uz * p[1] + sz * p[2]) * l);
+        var q = p[2] + (kc ? bendAt(p[0]) / l : 0);
+        return project(e.x + (fx * p[0] + ux * p[1] + sx * q) * l, e.y + (fy * p[0] + uy * p[1] + sy * q) * l, e.z + (fz * p[0] + uz * p[1] + sz * q) * l);
       }), area);
     });
 
