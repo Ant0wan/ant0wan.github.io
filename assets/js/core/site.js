@@ -22,16 +22,28 @@
     label();
   });
 
-  // carry the theme to the next page in the URL, so it survives even where
-  // localStorage / window.name are not shared between pages (e.g. file://)
+  // over file:// localStorage is not shared between pages, so the theme is
+  // carried to the next page in its URL; on the web localStorage is enough
   window.themeUrl = function (href) {
+    if (location.protocol !== 'file:') return href;
     try {
       var u = new URL(href, location.href);
-      if (u.origin !== location.origin && u.protocol !== 'file:') return href;
+      if (u.protocol !== 'file:') return href;
       u.searchParams.set('theme', current());
       return u.href;
     } catch (e) { return href; }
   };
+
+  // the inline snippet in <head> has already read ?theme=: keep it, then take it out of the address bar
+  if (/[?&]theme=(dark|light)/.test(location.search)) {
+    try {
+      var t = /[?&]theme=(dark|light)/.exec(location.search)[1];
+      try { localStorage.setItem('theme', t); } catch (e) {}
+      var clean = new URL(location.href);
+      clean.searchParams.delete('theme');
+      history.replaceState(history.state, '', clean.href);
+    } catch (e) {}
+  }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a || a.target === '_blank' || /^(#|mailto:|javascript:)/.test(a.getAttribute('href'))) return;
