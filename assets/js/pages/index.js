@@ -21,7 +21,7 @@
     { id: 'cs', label: 'Computer Science', href: 'computer-science.html', r: 7, p: 'un' },
     { id: 'ph', label: 'Physics of Diving', href: 'diving-physics.html', r: 7, p: 'dv' },
     { id: 'pp', label: 'pO₂ vs depth', href: 'ppo2.html', r: 6, p: 'ph' },
-    { id: 'vo', label: 'Boyle volumes', href: 'volumes.html', r: 6, p: 'ph' },
+    { id: 'vo', label: 'Volume vs depth', href: 'volumes.html', r: 6, p: 'ph' },
     { id: 'ox', label: 'pO₂ isopleths', href: 'oxygen-chart.html', r: 6, p: 'ph' },
     { id: 'pd', label: 'GUE', href: 'plan-a-dive.html', r: 7, p: 'dv' },
     { id: 'sg', label: 'Standard gases', href: 'standard-gases.html', r: 6.5, p: 'pd' },
