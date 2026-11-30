@@ -10,6 +10,8 @@
     tx3030: { o2: .30, he: .30 },
     tx2135: { o2: .21, he: .35 },
     tx1845: { o2: .18, he: .45, premix: 'tx1845' },
+    tx1555: { o2: .15, he: .55 },
+    tx1070: { o2: .10, he: .70 },
     ean50:  { o2: .50, he: 0 },
     o2:     { o2: 1,   he: 0 }
   };
@@ -24,6 +26,7 @@
     t1:    { name: 'Twinset 21/35 + EAN50 stage',        cyl: [['tx2135', 24, 232], ['ean50', 11.1, 207]] },
     t2:    { name: 'Twinset 18/45 + EAN50 + O₂ stages',  cyl: [['tx1845', 24, 232], ['ean50', 11.1, 207], ['o2', 11.1, 207]] },
     ccr:   { name: 'CCR 2×3 L: O₂ + 21/35 diluent',      cyl: [['o2', 3, 200], ['tx2135', 3, 200]] },
+    ccr3:  { name: 'CCR O₂ + 10/70 dil., 5 stages: 10/70, 15/55, 21/35, EAN50, O₂', cyl: [['o2', 3, 200], ['tx1070', 3, 200], ['tx1070', 11.1, 207], ['tx1555', 11.1, 207], ['tx2135', 11.1, 207], ['ean50', 11.1, 207], ['o2', 11.1, 207]] },
     bl2135: { name: '2× S80 of 21/35, blended',         cyl: [['tx2135', 11.1, 207], ['tx2135', 11.1, 207]] },
     bl1845: { name: '2× S80 of 18/45, blended',         cyl: [['tx1845', 11.1, 207], ['tx1845', 11.1, 207]] }
   };
@@ -48,17 +51,19 @@
     ['Technical'],
     ['t1', 'Technical Diver Level 1', 'Tech 1', 6, 7, 't1'],
     ['t2', 'Technical Diver Level 2', 'Tech 2', 6, 7, 't2'],
+    ['rb80', 'PSCR – RB80', '', 5, 8, 't2'],
+    ['t3', 'Technical Diver Level 3', 'Tech 3', 4, 4, 'ccr3'],
     ['Rebreather'],
     ['ccrf', 'CCR Fundamentals', '', 5, 6, 'ccr'],
     ['ccr1', 'CCR Diver Level 1', 'CCR 1', 6, 8, 'ccr'],
     ['ccr2', 'CCR Diver Level 2', 'CCR 2', 6, 7, 'ccr'],
-    ['rb80', 'PSCR – RB80', '', 5, 8, 't2'],
     ['Cave'],
     ['c1', 'Cave Diver Level 1', 'Cave 1', 6, 12, 'ean2'],
     ['c2', 'Cave Diver Level 2', 'Cave 2', 6, 10, 'cave2'],
     ['dpvc', 'DPV Cave', '', 5, 5, 'cave2'],
     ['smc', 'Sidemount Cave Diver', '', 5, 10, 'ean2'],
     ['ccrc', 'CCR Cave Diver', '', 4, 5, 'ccr'],
+    ['c3', 'Cave Diver Level 3', 'Cave 3', 4, 4, 'ccr3'],
     ['surv', 'Underwater Cave Survey', '', 5, 5, 'cave2', null, true]
   ];
 
