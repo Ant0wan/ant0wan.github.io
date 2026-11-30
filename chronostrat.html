@@ -37,8 +37,8 @@
 
     /* the chart */
     .ics-chart { width: min(1300px, 96vw); position: relative; left: 50%; transform: translateX(-50%);
-                 display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 1.2rem; align-items: start; margin-top: 1.2rem; }
-    .ics-chart table { border-collapse: collapse; width: 100%; font-size: .74rem; line-height: 1.15; font-variant-numeric: lining-nums; }
+                 display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2rem 1.6rem; align-items: flex-start; margin-top: 1.2rem; }
+    .ics-chart table { flex: 1 1 330px; min-width: min-content; max-width: 100%; border-collapse: collapse; font-size: .74rem; line-height: 1.15; font-variant-numeric: lining-nums; }
     .ics-chart th { font-weight: normal; font-style: italic; color: var(--muted); font-size: .68rem; padding: 0 .15rem .3rem; vertical-align: bottom; text-align: center; line-height: 1.1; }
     .ics-chart td { border: 1px solid rgba(0, 0, 0, .45); padding: .14rem .3rem; color: #1a1a1a; cursor: pointer; text-align: center; }
     .ics-chart td.u:hover { box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .55); }
