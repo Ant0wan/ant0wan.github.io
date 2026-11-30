@@ -30,6 +30,7 @@
     { id: 'pt', label: 'Periodic table', href: 'periodic-table.html', r: 7, p: 'cm' },
     { id: 'cp', label: 'Ions & molecules', href: 'compounds.html', r: 7, p: 'cm' },
     { id: 'mn', label: 'Minerals', href: 'minerals.html', r: 7, p: 'ge' },
+    { id: 'ic', label: 'Time scale', href: 'chronostrat.html', r: 7, p: 'ge' },
     { id: 'sf', label: 'Significant figures', href: 'sigfigs.html', r: 7, p: 'mt' },
     { id: 'ms', label: 'Raup morphospace', href: 'morphospace.html', r: 7, p: 'pa' },
     { id: 'ch', label: 'Cheatsheets', href: 'cheatsheets.html', r: 6.5, p: 'cs' },
@@ -48,7 +49,7 @@
     cp: [110, -230, -110],
     ms: [-105, -45, -235],
     sf: [275, 175, -75],
-    mn: [-270, 160, 175],
+    mn: [-270, 160, 175], ic: [-280, 40, 150],
     ch: [-275, -40, 90],
     ab: [-235, -150, 30],
     lt: [215, -185, 40], bk: [285, -225, 20]
