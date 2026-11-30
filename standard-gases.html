@@ -8,31 +8,10 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <script>(function(){var t=null,q=/[?&]theme=(dark|light)/.exec(location.search);if(q)t=q[1];try{if(!t)t=localStorage.getItem('theme')}catch(e){}if(!t){var m=/(?:^|;)theme=(dark|light)/.exec(window.name);if(m)t=m[1]}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t||'light')})()</script>
-  <link rel="stylesheet" href="site.css">
-  <script src="site.js"></script>
-  <script src="fish.js" defer></script>
-  <style>
-    .prose p, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
-    .prose ul { padding-left: 1.4rem; }
-    .prose li { margin-bottom: .45rem; }
-    .sg-chart { display: block; width: 100%; max-width: 760px; margin: 1rem auto 0; font-family: var(--font); }
-    .sg-chart .grid { stroke: var(--grid); stroke-width: 1; }
-    .sg-chart .sep { stroke: var(--grid-strong); stroke-width: 1; stroke-dasharray: 3 3; }
-    .sg-chart .tick, .sg-chart .axis { fill: var(--muted); font-size: 11px; }
-    .sg-chart .tick { text-anchor: middle; }
-    .sg-chart .axis { text-anchor: end; }
-    .sg-chart .axis { font-style: italic; }
-    .sg-chart .lab { fill: var(--ink); font-size: 13px; }
-    .sg-chart .val { fill: var(--muted); font-size: 11px; }
-    .sg-chart .usable { fill: var(--grid); }
-    .sg-chart .band { fill: var(--c-blue); opacity: .75; }
-    .sg-chart .deco { fill: var(--c-green); opacity: .6; }
-    .sg-chart .switch { stroke: var(--ink); stroke-width: 2; }
-    .sg-chart { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
-    .sg-chart.drag { cursor: grabbing; }
-    .gas-table td.note { white-space: normal; font-size: .85rem; color: var(--muted); min-width: 14rem; }
-    .gas-table sup { font-size: .7em; }
-  </style>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/core/site.js"></script>
+  <script src="assets/js/bg/fish.js" defer></script>
+  <link rel="stylesheet" href="assets/css/pages/standard-gases.css">
 </head>
 <body>
 <button id="theme-toggle" type="button" aria-label="Switch to dark mode"><span class="theme-icon" aria-hidden="true"></span></button>
@@ -191,45 +170,7 @@
 
   <div class="pager"><a href="plan-a-dive.html">&larr; GUE</a><span></span></div>
 </main>
-<script>
-(function () { // zoom and move the figure like a picture
-  var svg = document.getElementById('sgchart'), vb = svg.viewBox.baseVal, W = vb.width, H = vb.height;
-  var v = { x: 0, y: 0, w: W, h: H }, drag = null, pts = {}, pinch = null;
-  function set() {
-    v.w = Math.min(W, Math.max(W / 8, v.w)); v.h = v.w * H / W;
-    v.x = Math.min(W - v.w, Math.max(0, v.x)); v.y = Math.min(H - v.h, Math.max(0, v.y));
-    svg.setAttribute('viewBox', v.x + ' ' + v.y + ' ' + v.w + ' ' + v.h);
-  }
-  function pt(ev) { var r = svg.getBoundingClientRect(); return { x: v.x + (ev.clientX - r.left) / r.width * v.w, y: v.y + (ev.clientY - r.top) / r.height * v.h, k: v.w / r.width }; }
-  function zoom(f, p) { v.x = p.x - (p.x - v.x) * f; v.y = p.y - (p.y - v.y) * f; v.w *= f; set(); }
-  svg.addEventListener('wheel', function (ev) {
-    var f = Math.exp(ev.deltaY * .0015);
-    if (f > 1 && v.w >= W) return;                         // fully zoomed out: let the page scroll
-    ev.preventDefault(); zoom(f, pt(ev));
-  }, { passive: false });
-  svg.addEventListener('pointerdown', function (ev) {
-    svg.setPointerCapture(ev.pointerId); pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-    var ids = Object.keys(pts);
-    if (ids.length === 2) { var a = pts[ids[0]], b = pts[ids[1]]; pinch = { d: Math.hypot(a.x - b.x, a.y - b.y) || 1, w: v.w }; drag = null; }
-    else { drag = { x: ev.clientX, y: ev.clientY }; svg.classList.add('drag'); }
-  });
-  svg.addEventListener('pointermove', function (ev) {
-    if (!pts[ev.pointerId]) return;
-    pts[ev.pointerId] = { x: ev.clientX, y: ev.clientY };
-    var ids = Object.keys(pts), k = v.w / svg.getBoundingClientRect().width;
-    if (pinch && ids.length === 2) {
-      var a = pts[ids[0]], b = pts[ids[1]], r = svg.getBoundingClientRect();
-      var c = { x: v.x + ((a.x + b.x) / 2 - r.left) / r.width * v.w, y: v.y + ((a.y + b.y) / 2 - r.top) / r.height * v.h };
-      zoom(pinch.w * pinch.d / (Math.hypot(a.x - b.x, a.y - b.y) || 1) / v.w, c);
-    } else if (drag) {
-      v.x -= (ev.clientX - drag.x) * k; v.y -= (ev.clientY - drag.y) * k; drag = { x: ev.clientX, y: ev.clientY }; set();
-    }
-  });
-  function up(ev) { delete pts[ev.pointerId]; pinch = null; drag = null; svg.classList.remove('drag'); }
-  svg.addEventListener('pointerup', up); svg.addEventListener('pointercancel', up);
-  svg.addEventListener('dblclick', function () { v = { x: 0, y: 0, w: W, h: H }; set(); });
-})();
-</script>
+<script src="assets/js/pages/standard-gases.js"></script>
 <footer class="site-footer">
   <span>&copy; 2026 Antoine Barthelemy</span>
   <span>Figures are computed in your browser &middot; nothing is sent anywhere.</span>

@@ -1,0 +1,5 @@
+  .gas-table tr.group td { padding-top: .9rem; font-variant: small-caps; text-transform: lowercase; letter-spacing: .06em; color: var(--muted); border-bottom: 1px solid var(--grid-strong); }
+  .gas-table select { font: inherit; font-size: .85rem; color: var(--ink); background: var(--bg); border: 1px solid var(--grid-strong); padding: .05rem .2rem; border-radius: 0; max-width: 15rem; }
+  .gas-table input[type="checkbox"] { width: auto; accent-color: var(--ink); }
+  .gas-table .abbr { font-size: .75rem; font-style: italic; color: var(--muted); }
+  .gas-used { text-align: center; font-size: .9rem; color: var(--muted); margin: .4rem 0 0; }

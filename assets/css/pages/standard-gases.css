@@ -1,0 +1,20 @@
+  .prose p, .prose li { text-align: justify; hyphens: auto; -webkit-hyphens: auto; }
+  .prose ul { padding-left: 1.4rem; }
+  .prose li { margin-bottom: .45rem; }
+  .sg-chart { display: block; width: 100%; max-width: 760px; margin: 1rem auto 0; font-family: var(--font); }
+  .sg-chart .grid { stroke: var(--grid); stroke-width: 1; }
+  .sg-chart .sep { stroke: var(--grid-strong); stroke-width: 1; stroke-dasharray: 3 3; }
+  .sg-chart .tick, .sg-chart .axis { fill: var(--muted); font-size: 11px; }
+  .sg-chart .tick { text-anchor: middle; }
+  .sg-chart .axis { text-anchor: end; }
+  .sg-chart .axis { font-style: italic; }
+  .sg-chart .lab { fill: var(--ink); font-size: 13px; }
+  .sg-chart .val { fill: var(--muted); font-size: 11px; }
+  .sg-chart .usable { fill: var(--grid); }
+  .sg-chart .band { fill: var(--c-blue); opacity: .75; }
+  .sg-chart .deco { fill: var(--c-green); opacity: .6; }
+  .sg-chart .switch { stroke: var(--ink); stroke-width: 2; }
+  .sg-chart { cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .sg-chart.drag { cursor: grabbing; }
+  .gas-table td.note { white-space: normal; font-size: .85rem; color: var(--muted); min-width: 14rem; }
+  .gas-table sup { font-size: .7em; }

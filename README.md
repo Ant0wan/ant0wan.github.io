@@ -1,57 +1,97 @@
-Sections:
-- minimum deco de 30m a 0 facon GUE, dessine le profil suivant la profondeur indiquee. Proposer l'arrondie superieur dans le palier a choisir.
-- un calculateur des prix de tous les gazs standards GUE, possibilite de faire l'input du prix au m3 de l'helium, de l'air et du nitrox ou oxygen. Mais utilise les chiffres moyens en ligne pour ces tarifs.
-- ajoute une section avec des articles: comment faire un liquide de rincage HCL, ou trouver de la bonne doc de plongee, les bonnes refs
-- ajouter mon bookmark (suggestions de sites)
-- ajouter le modelisateur de coquilles que le gars a fait en math
-- ajoute une section cheatcheet informatiques
+# antoinebarthelemy.com
 
+Interesting things I found, mostly about science: diving and caving; mathematics,
+chemistry, biology, geology, paleontology, computer science and literature.
 
+A static site served by GitHub Pages. Plain HTML, CSS and JavaScript: no build
+step, no framework, no dependencies (except `marked` and `highlight.js` from a
+CDN on the cheatsheets page). Every figure is computed in the browser.
 
-Bookmarks:
-https://www.openstreetmap.org/
-https://dive-tables.com/
+## Run locally
 
+Open any `.html` file directly, or serve the folder:
 
+```sh
+python3 -m http.server 8000   # then http://localhost:8000
+```
 
-https://www.amazon.fr/Wolfenthal-p%C3%A9riodique-%C3%A9l%C3%A9ments-fran%C3%A7ais-Nouveaux/dp/B0818WXPY6
-http://remy.duperray.free.fr/downloads-25/index.html
-https://www.galaxus.ch/fr/s5/product/activity-board-chimie-organique-set-modele-moleculaire-kit-scientifique-37078762?offertype=retail&offerid=406802&utm_campaign=organicshopping&utm_source=google&utm_medium=organic
-https://labomalin.com/product/erlenmeyer-col-etroit-pyrex/
+## Site map
 
+```
+Home (index.html)
+├── Explore
+│   ├── Diving
+│   │   ├── Physics of Diving: ppo2, volumes, oxygen-chart
+│   │   └── GUE (plan-a-dive): standard-gases, gas-cost, course-cost
+│   └── Caving
+├── Understand
+│   ├── Mathematics: sigfigs
+│   ├── Chemistry: periodic-table → element?z=…, compounds
+│   ├── Biology
+│   ├── Geology: minerals, chronostrat
+│   ├── Paleontology: morphospace
+│   ├── Computer Science: cheatsheets
+│   ├── Literature: books
+│   └── Physics (hidden for now)
+└── (not linked yet: about-me, diver-profile)
+```
 
+## Layout
 
-# Personal Website
+Pages stay at the root so their URLs never change. Everything they load lives in `assets/`.
 
-## Architecture
+```
+*.html                 one file per page
+favicon.ico, CNAME     must stay at the root for GitHub Pages
+assets/
+  css/
+    site.css           shared styles and theme colours
+    periodic.css       element cells (periodic table, element pages)
+    pages/<page>.css   styles of a single page
+  js/
+    core/site.js       theme toggle and chart colour helpers, loaded by every page
+    lib/               shared code (hydrogen.js: atomic orbitals)
+    data/              data sets: elements, compounds, minerals, ICS chart
+    bg/                faint animated backgrounds
+    pages/<page>.js    the script of a single page (index.js: the 3D site map)
+  img/
+```
 
-### Cheatsheets
+**Rule:** `assets/js/pages/X.js` and `assets/css/pages/X.css` belong to `X.html`
+and nothing else. Anything used by two pages goes in `lib/`, `data/` or `bg/`.
 
-"What was that command I used again ?"
+## Backgrounds
 
-### Blog
+Each section has its own faint animated background in `assets/js/bg/`:
 
-Sharing and explaining concepts. Used as note and archives on things I did.
+| Script            | Used on                          | Debug        |
+|-------------------|----------------------------------|--------------|
+| `fish.js`         | home, Explore, Understand, Diving, Caving, Biology | `?fish=debug` |
+| `math.js`         | Mathematics, sigfigs             | `?math=debug` |
+| `orbitals.js`     | Chemistry, compounds             | `?orbitals=debug` |
+| `geo-section.js`  | Geology, minerals, chronostrat   | `?section=debug` |
+| `tree-of-life.js` | Paleontology, morphospace        | `?tree=debug` |
+| `cs.js`           | Computer Science, cheatsheets, About me | `?cs=debug` |
+| `book-pages.js`   | Literature, books                | `?pages=debug` |
+| `physics.js`      | Physics                          | `?physics=debug` |
 
-#### AI Infrastructure
+Add the debug parameter to a page URL to see its background clearly. A subsection
+uses its parent's background; when none is chosen, use the fish. The periodic
+table and element pages have no background.
 
-Nvidia, CUDA, Containers, etc
+## Theme
 
-#### Kubernetes
+Light and dark. A small inline script in each page's `<head>` sets the theme
+before the first paint (no flash), from `?theme=`, `localStorage`, `window.name`
+or the OS preference, in that order. `assets/js/core/site.js` handles the toggle,
+carries the theme across links (so it also works over `file://`), and gives
+canvas charts the theme colours through `themeColors()`.
 
-Kubernetes Security
+## Adding a page
 
-#### Miscellanous
-
-Run your own AI Models and make it available (Ollama and others, on a platform), Apache Kafka, Multi-Clusters Architecture, Express more general ideas in IT (essai) distributed CI on personal laptop for cost efficiency and no more provider lockin as example, imagine IT or solutions of tomorrow, etc
-
-Using Cloud like AWS (certifications to learn system design)
-
-#### Line Of Business
-
-Talk about the futur of our jobs, and how to survive the AI trend (Chip Act, AI deprecates our jobs, etc).
-
-### Timeline and Resume
-
-Timeline of what I did, replace Linkedin
-
+1. Copy a page of the same section, keep its `<head>` and footer.
+2. Put its script in `assets/js/pages/<page>.js` and its styles in
+   `assets/css/pages/<page>.css`.
+3. Link it from its parent's table of contents, set the `pager` links, and add
+   it to the site map in `assets/js/pages/index.js`.
+4. In a bibliography, order the books from beginner to in-depth.

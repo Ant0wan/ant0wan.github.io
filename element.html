@@ -8,67 +8,13 @@
   <meta name="color-scheme" content="light dark">
   <link rel="icon" href="/favicon.ico" type="image/x-icon">
   <script>(function(){var t=null,q=/[?&]theme=(dark|light)/.exec(location.search);if(q)t=q[1];try{if(!t)t=localStorage.getItem('theme')}catch(e){}if(!t){var m=/(?:^|;)theme=(dark|light)/.exec(window.name);if(m)t=m[1]}if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';document.documentElement.setAttribute('data-theme',t||'light')})()</script>
-  <link rel="stylesheet" href="site.css">
-  <link rel="stylesheet" href="periodic.css">
-  <script src="site.js"></script>
-  <script src="elements.js" defer></script>
-  <script src="hydrogen.js" defer></script>
-  <script src="element.js" defer></script>
-  <style>
-    .el-head { display: flex; gap: 2rem; align-items: flex-start; margin: .5rem 0 1rem; }
-    .el-head .big { width: 10rem; }
-    .el-head .big .cell { width: 10rem; height: 10rem; }
-    .el-head .big .cell .z { font-size: 1.1rem; }
-    .el-head .big .cell .sym { top: 1.8rem; font-size: 3.9rem; }
-    .el-head .big .cell .nm { top: 6.2rem; font-size: 1.05rem; }
-    .el-head .big .cell .ms { top: 7.75rem; font-size: .95rem; }
-    .el-head .big .by { font-size: .9rem; }
-    .el-head .props { font-size: .95rem; gap: .25rem 1rem; }
-    @media (max-width: 640px) { .el-head { flex-direction: column; align-items: center; } }
-
-    .conf-line { text-align: center; font-size: 1.15rem; margin: .6rem 0 .2rem; font-variant-numeric: lining-nums; }
-    .conf-line sup { font-size: .7em; }
-    .boxes { display: flex; flex-wrap: wrap; gap: .9rem 1.6rem; justify-content: center; margin: 1rem 0 .4rem; }
-    .sub { display: flex; flex-direction: column; align-items: center; gap: .25rem; }
-    .sub .lab { font: inherit; background: none; border: 0; color: var(--ink); cursor: pointer; padding: 0 .3rem; font-size: 1rem; border-bottom: 1px solid transparent; }
-    .sub .lab:hover, .sub .lab.sel { border-bottom-color: var(--ink); }
-    .sub .row { display: flex; }
-    .box { width: 1.9rem; height: 1.9rem; border: 1px solid var(--ink); margin-left: -1px; background: none; color: var(--ink); font: inherit; font-size: 1rem;
-           cursor: pointer; padding: 0; display: flex; align-items: center; justify-content: center; letter-spacing: -.12em; }
-    .box:first-child { margin-left: 0; }
-    .box:hover { background: var(--grid); }
-    .box.sel { background: color-mix(in srgb, var(--ink) 16%, transparent); }
-    .box.empty { color: var(--faint); }
-    .sub .names { display: flex; }
-    .sub .names span { width: 1.9rem; margin-left: -1px; text-align: center; font-size: .58rem; font-style: italic; color: var(--muted); white-space: nowrap; overflow: visible; }
-    .sub .names span:first-child { margin-left: 0; }
-    .sub .zeff { font-size: .7rem; color: var(--muted); font-style: italic; }
-
-    .viewer { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 1rem; align-items: stretch; }
-    @media (max-width: 760px) { .viewer { grid-template-columns: 1fr; } }
-    #cloud { display: block; width: 100%; height: clamp(380px, 64vh, 620px); cursor: grab; touch-action: none;
-             border-top: 1px solid var(--grid-strong); border-bottom: 1px solid var(--grid-strong); }
-    #cloud:active { cursor: grabbing; }
-    .side { display: flex; flex-direction: column; gap: .8rem; }
-    #radial { display: block; width: 100%; height: 260px; border-top: 1px solid var(--grid-strong); border-bottom: 1px solid var(--grid-strong); }
-    .readout { font-size: .92rem; line-height: 1.55; }
-    .readout .nm { font-size: 1.5rem; }
-    .readout .nm sub { font-style: italic; font-size: .62em; }
-    .readout dl { display: grid; grid-template-columns: auto 1fr; gap: .05rem .8rem; margin: .4rem 0 0; }
-    .readout dt { color: var(--muted); font-style: italic; }
-    .readout dd { margin: 0; font-variant-numeric: lining-nums; }
-    .seg { display: inline-flex; border: 1px solid var(--grid-strong); }
-    .seg button { font: inherit; font-size: .95rem; background: none; border: 0; color: var(--ink); padding: .25rem .7rem; cursor: pointer; }
-    .seg button + button { border-left: 1px solid var(--grid-strong); }
-    .seg button.on { background: color-mix(in srgb, var(--ink) 14%, transparent); }
-    .checks { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; font-size: .9rem; }
-    .checks label { display: inline-flex; gap: .35rem; align-items: center; cursor: pointer; text-transform: none; letter-spacing: 0; font-size: .95rem; color: var(--ink); }
-    .field .checks input[type=checkbox] { width: auto; padding: 0; margin: 0; accent-color: var(--ink); }
-    .controls .field input[type=range] { width: 11rem; }
-    .el-nav { display: flex; justify-content: space-between; gap: 1rem; }
-    .el-nav a { text-decoration: none; }
-    .el-nav a:hover { text-decoration: underline; }
-  </style>
+  <link rel="stylesheet" href="assets/css/site.css">
+  <link rel="stylesheet" href="assets/css/periodic.css">
+  <script src="assets/js/core/site.js"></script>
+  <script src="assets/js/data/elements.js" defer></script>
+  <script src="assets/js/lib/hydrogen.js" defer></script>
+  <script src="assets/js/pages/element.js" defer></script>
+  <link rel="stylesheet" href="assets/css/pages/element.css">
 </head>
 <body>
 <button id="theme-toggle" type="button" aria-label="Switch to dark mode"><span class="theme-icon" aria-hidden="true"></span></button>
