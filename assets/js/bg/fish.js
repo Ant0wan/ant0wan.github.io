@@ -817,8 +817,9 @@
     var T = tunas;
     if (!T.active) {
       T.next -= dt;
-      if (T.next <= 0) spawnTunas();
-      return;
+      if (T.next > 0) return;
+      spawnTunas();   // and place the band at once: drawn before its first step, it would flash at (0, 0)
+      dt = 0;
     }
     T.age += dt; T.dist += T.speed * dt;
     var shown = false;
