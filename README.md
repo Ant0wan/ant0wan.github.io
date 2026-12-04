@@ -1,6 +1,7 @@
 # antoinebarthelemy.com
 
-Interesting things I found, mostly about science: diving and caving; mathematics,
+Interesting things I found, mostly about science: diving, caving, sailing and
+freediving; mathematics,
 chemistry, biology, geology, paleontology, computer science and literature.
 
 A static site served by GitHub Pages. Plain HTML, CSS and JavaScript: no build
@@ -23,7 +24,9 @@ Home (index.html)
 │   ├── Diving
 │   │   ├── Physics of Diving: ppo2, volumes, oxygen-chart
 │   │   └── GUE (plan-a-dive): standard-gases, gas-cost, course-cost
-│   └── Caving
+│   ├── Caving
+│   ├── Sailing
+│   └── Freediving
 ├── Understand
 │   ├── Mathematics: sigfigs
 │   ├── Chemistry: periodic-table → element?z=…, compounds
@@ -66,7 +69,7 @@ Each section has its own faint animated background in `assets/js/bg/`:
 
 | Script            | Used on                          | Debug        |
 |-------------------|----------------------------------|--------------|
-| `fish.js`         | home, Explore, Understand, Diving, Caving, Biology | `?fish=debug` |
+| `fish.js`         | home, Explore, Understand, Diving, Caving, Sailing, Freediving, Biology | `?fish=debug` |
 | `math.js`         | Mathematics, sigfigs             | `?math=debug` |
 | `orbitals.js`     | Chemistry, compounds             | `?orbitals=debug` |
 | `geo-section.js`  | Geology, minerals, chronostrat   | `?section=debug` |

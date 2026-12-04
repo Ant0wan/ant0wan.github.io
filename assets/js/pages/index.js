@@ -11,6 +11,8 @@
     { id: 'ex', label: 'Explore', href: 'explore.html', r: 7, p: 'home' },
     { id: 'dv', label: 'Diving', href: 'diving.html', r: 7, p: 'ex' },
     { id: 'cv', label: 'Caving', href: 'caving.html', r: 7, p: 'ex' },
+    { id: 'sl', label: 'Sailing', href: 'sailing.html', r: 7, p: 'ex' },
+    { id: 'fd', label: 'Freediving', href: 'freediving.html', r: 7, p: 'ex' },
     { id: 'un', label: 'Understand', href: 'understand.html', r: 7, p: 'home' },
     { id: 'mt', label: 'Mathematics', href: 'mathematics.html', r: 7, p: 'un' },
     // { id: 'py', label: 'Physics', href: 'physics.html', r: 7, p: 'un' },   // hidden for now
@@ -41,7 +43,7 @@
   var pos = {
     home: [0, 0, 0],
     mt: [175, 115, -25],
-    ex: [30, 40, 60], cv: [-60, 120, 150], un: [-20, -10, -70], dv: [75, 0, 130], py: [-40, -150, -120], cm: [150, -115, -45], bi: [100, 35, -150],
+    ex: [30, 40, 60], cv: [-60, 120, 150], sl: [-85, 25, 175], fd: [100, 150, 85], un: [-20, -10, -70], dv: [75, 0, 130], py: [-40, -150, -120], cm: [150, -115, -45], bi: [100, 35, -150],
     ge: [-175, 95, 95], pa: [-80, 30, -150], cs: [-170, -20, 10],
     ph: [150, 40, 250], pp: [60, 130, 340], vo: [230, 120, 360], ox: [250, -30, 330],
     pd: [-20, -85, 240], gc: [-125, -125, 300], cc: [-95, -15, 345], sg: [60, -150, 300], pf: [20, -195, 320],
