@@ -1,4 +1,7 @@
-/* 3D site map for the home page: canvas, no dependencies.
+/* Site map for the home page, drawn on a Riemann sphere (the Poincaré sphere of a polarisation state, or the
+   complex plane plus the point at infinity): canvas, no dependencies.
+   Home is the north pole; each level of the hierarchy lies one parallel further south, and each branch owns a
+   sector of longitude proportional to its pages. Links are geodesics: arcs of great circles.
    Drag to rotate, hover to highlight, click a node to open the page. */
 (function () {
   var cv = document.getElementById('sitemap');
@@ -41,35 +44,36 @@
     { id: 'lt', label: 'Literature', href: 'literature.html', r: 7, p: 'un' },
     { id: 'bk', label: 'Books', href: 'books.html', r: 6.5, p: 'lt' }
   ];
-  var by = {}; N.forEach(function (n) { by[n.id] = n; });
-  var pos = {
-    home: [0, 0, 0],
-    mt: [175, 115, -25],
-    ex: [30, 40, 60], cv: [-60, 120, 150], sl: [-85, 25, 175], fd: [100, 150, 85], un: [-20, -10, -70], dv: [75, 0, 130], py: [-40, -150, -120], cm: [150, -115, -45], bi: [100, 35, -150],
-    ge: [-175, 95, 95], pa: [-130, 60, -20], mi: [-230, 150, 150], st: [-250, 40, 110], cs: [-170, -20, 10],
-    ph: [150, 40, 250], pp: [60, 130, 340], vo: [230, 120, 360], ox: [250, -30, 330],
-    pd: [-20, -85, 240], gc: [-125, -125, 300], cc: [-95, -15, 345], sg: [60, -150, 300], pf: [20, -195, 320],
-    pt: [235, -175, -175],
-    cp: [110, -230, -110],
-    ms: [-105, -45, -235],
-    sf: [275, 175, -75],
-    mn: [-270, 160, 175], ic: [-280, 40, 150],
-    ch: [-275, -40, 90],
-    ab: [-235, -150, 30],
-    lt: [215, -185, 40], bk: [285, -225, 20]
-  };
-  // centre the cloud on the origin
-  var c = [0, 0, 0]; N.forEach(function (n) { n.x = pos[n.id][0]; n.y = pos[n.id][1]; n.z = pos[n.id][2]; c[0] += n.x; c[1] += n.y; c[2] += n.z; });
-  N.forEach(function (n) { n.x -= c[0] / N.length; n.y -= c[1] / N.length; n.z -= c[2] / N.length; });
+
+  // ---- layout on the sphere -------------------------------------------
+  var R = 250, COLAT = [0, .27, .46, .64, .82];          // sphere radius; colatitude of each level, in half-turns
+  var by = {}; N.forEach(function (n) { n.kids = []; by[n.id] = n; });
+  N.forEach(function (n) { if (n.p) by[n.p].kids.push(n); });
+  function leaves(n) { return n.kids.length ? n.kids.reduce(function (t, k) { return t + leaves(k); }, 0) : 1; }
+  function place(n, depth, a0, a1) {                    // longitude sector [a0, a1] for n and its subtree
+    var th = COLAT[Math.min(depth, COLAT.length - 1)] * Math.PI, ph = (a0 + a1) / 2;
+    n.u = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
+    var tot = leaves(n), a = a0;
+    n.kids.forEach(function (k) { var w = (a1 - a0) * leaves(k) / tot; place(k, depth + 1, a, a + w); a += w; });
+  }
+  place(by.home, 0, 0, 2 * Math.PI);
   var edges = N.filter(function (n) { return n.p; }).map(function (n) { return [by[n.p], n]; });
   // branches for the running light: the path from Home to a page with no sub-pages
-  var leaves = N.filter(function (n) { return !N.some(function (m) { return m.p === n.id; }); });
+  var tips = N.filter(function (n) { return !n.kids.length; });
   function branch() {
-    var n = leaves[Math.floor(Math.random() * leaves.length)], path = [n];
+    var n = tips[Math.floor(Math.random() * tips.length)], path = [n];
     while (n.p) { n = by[n.p]; path.unshift(n); }
     return path;
   }
   var lights = [], nextLight = .6, LIGHT_SPEED = 1.1, LIGHT_LEN = .55; // edges per second, streak length in edges
+
+  // a point a fraction t of the way along the great circle from u to v (spherical interpolation)
+  function slerp(u, v, t) {
+    var d = Math.max(-1, Math.min(1, u[0] * v[0] + u[1] * v[1] + u[2] * v[2])), w = Math.acos(d), sw = Math.sin(w);
+    if (sw < 1e-6) return u;
+    var A = Math.sin((1 - t) * w) / sw, B = Math.sin(t * w) / sw;
+    return [A * u[0] + B * v[0], A * u[1] + B * v[1], A * u[2] + B * v[2]];
+  }
 
   // ---- state ----------------------------------------------------------
   var W = 0, H = 0, dpr = 1;
@@ -98,20 +102,42 @@
       : { line: '26,26,26', node: '26,26,26', hot: '200,90,10', ink: '#1a1a1a' };
   }
 
+  function P(u) { return project(u[0] * R, u[1] * R, u[2] * R); }
+  function fogOf(z) { return Math.max(.18, Math.min(1, .62 - z / (2.2 * R))); }   // near side bright, far side faint
+  function poly(pts, C, aMul, w) {                      // a polyline of unit vectors, faded by depth
+    var prev = P(pts[0]);
+    for (var i = 1; i < pts.length; i++) {
+      var q = P(pts[i]);
+      ctx.strokeStyle = 'rgba(' + C + ',' + (aMul * fogOf((prev.z + q.z) / 2)) + ')'; ctx.lineWidth = w;
+      ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke(); prev = q;
+    }
+  }
+
   function draw(now) {
     var C = col(), t = Math.max(0, (now - t0) / 1000); // the first frame's timestamp can precede t0
     ctx.clearRect(0, 0, W, H);
+    var i, j, k;
+
+    // graticule: parallels and meridians every 30 degrees, and the equator of the sphere
+    for (i = 1; i < 6; i++) {
+      var pts = [], th = i * Math.PI / 6;
+      for (j = 0; j <= 72; j++) { var ph = j * Math.PI / 36; pts.push([Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)]); }
+      poly(pts, C.line, i === 3 ? .3 : .13, i === 3 ? 1.1 : .8);
+    }
+    for (i = 0; i < 12; i++) {
+      var pm = [], ph2 = i * Math.PI / 6;
+      for (j = 0; j <= 36; j++) { var th2 = j * Math.PI / 36; pm.push([Math.sin(th2) * Math.cos(ph2), Math.cos(th2), Math.sin(th2) * Math.sin(ph2)]); }
+      poly(pm, C.line, .13, .8);
+    }
 
     // project nodes
-    N.forEach(function (n) { n.q = project(n.x, n.y, n.z); });
+    N.forEach(function (n) { n.q = P(n.u); });
 
-    // edges
+    // links: geodesic arcs
     edges.forEach(function (e) {
-      var a = e[0].q, b = e[1].q, hot = hover && (hover === e[0] || hover === e[1]);
-      var fog = Math.max(.25, Math.min(1, 1 - (a.z + b.z) / 2 / 900));
-      ctx.strokeStyle = 'rgba(' + (hot ? C.hot : C.line) + ',' + (hot ? .95 : .55 * fog) + ')';
-      ctx.lineWidth = hot ? 2 : 1.2;
-      ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke();
+      var hot = hover && (hover === e[0] || hover === e[1]), arc = [];
+      for (k = 0; k <= 16; k++) arc.push(slerp(e[0].u, e[1].u, k / 16));
+      poly(arc, hot ? C.hot : C.line, hot ? 1.5 : .85, hot ? 2.2 : 1.3);
     });
 
     // light running from Home out along one branch to its tip
@@ -119,44 +145,42 @@
       var path = branch(); lights.push({ path: path, t0: t }); nextLight = t + (path.length - 1 + LIGHT_LEN) / LIGHT_SPEED + .4 + Math.random() * .8;
     }
     lights = lights.filter(function (L) { return (t - L.t0) * LIGHT_SPEED < L.path.length - 1 + LIGHT_LEN; });
-    ctx.save(); ctx.lineCap = 'round';
     lights.forEach(function (L) {
       var head = (t - L.t0) * LIGHT_SPEED, tail = head - LIGHT_LEN;
-      for (var k = 0; k < L.path.length - 1; k++) {
+      for (k = 0; k < L.path.length - 1; k++) {
         var s0 = Math.max(tail, k), s1 = Math.min(head, k + 1);
         if (s1 <= s0) continue;
-        var a = L.path[k].q, b = L.path[k + 1].q;
-        var p0 = [a.x + (b.x - a.x) * (s0 - k), a.y + (b.y - a.y) * (s0 - k)], p1 = [a.x + (b.x - a.x) * (s1 - k), a.y + (b.y - a.y) * (s1 - k)];
-        var fog = Math.max(.3, Math.min(1, 1 - (a.z + b.z) / 2 / 900));
-        var g = ctx.createLinearGradient(p0[0], p0[1], p1[0], p1[1]);   // dim at the tail, bright at the head
-        g.addColorStop(0, 'rgba(' + C.line + ',' + (.45 * fog * (s0 - tail) / LIGHT_LEN) + ')');
-        g.addColorStop(1, 'rgba(' + C.line + ',' + (.45 * fog * (s1 - tail) / LIGHT_LEN) + ')');
-        ctx.strokeStyle = g; ctx.lineWidth = 1.8;
-        ctx.beginPath(); ctx.moveTo(p0[0], p0[1]); ctx.lineTo(p1[0], p1[1]); ctx.stroke();
+        var seg = [], n = 8;
+        for (j = 0; j <= n; j++) seg.push(slerp(L.path[k].u, L.path[k + 1].u, (s0 + (s1 - s0) * j / n) - k));
+        var prev = P(seg[0]);
+        for (j = 1; j <= n; j++) {                      // dim at the tail, bright at the head
+          var q = P(seg[j]), s = s0 + (s1 - s0) * j / n;
+          ctx.strokeStyle = 'rgba(' + C.hot + ',' + (.9 * fogOf(q.z) * Math.max(0, (s - tail) / LIGHT_LEN)) + ')'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke(); prev = q;
+        }
       }
     });
-    ctx.restore();
 
     // nodes, far to near
     var order = N.slice().sort(function (p, q) { return q.q.z - p.q.z; });
     order.forEach(function (n) {
-      var q = n.q, hot = hover === n, fog = Math.max(.35, Math.min(1, 1 - q.z / 1000));
-      var R = n.r * 0.3 * q.s * (hot ? 1.35 : 1), rgb = hot ? C.hot : C.node;
-      ctx.fillStyle = 'rgba(' + rgb + ',' + fog + ')';
-      ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, R * .9), 0, 6.283); ctx.fill();
-      // label
+      var q = n.q, hot = hover === n, fog = fogOf(q.z) + .1, front = q.z < .25 * R;
+      var Rn = n.r * 0.3 * q.s * (hot ? 1.35 : 1), rgb = hot ? C.hot : C.node;
+      ctx.fillStyle = 'rgba(' + rgb + ',' + Math.min(1, fog * (front ? 1.4 : .7)) + ')';
+      ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, Rn * .9), 0, 6.283); ctx.fill();
+      if (!front && !hot) return;                       // labels only on the visible hemisphere
       ctx.font = (hot ? '600 ' : '') + Math.round(11 + 3 * Math.min(q.s, 1.4)) + 'px ' + getComputedStyle(document.body).getPropertyValue('--font');
       ctx.textAlign = 'center'; ctx.fillStyle = hot ? 'rgb(' + C.hot + ')' : C.ink;
-      ctx.globalAlpha = hot ? 1 : Math.max(.5, fog);
+      ctx.globalAlpha = hot ? 1 : Math.max(.5, Math.min(1, fog + .3));
       var lab = n.label, hw = ctx.measureText(lab).width / 2 + 8;
-      ctx.fillText(lab, Math.max(hw, Math.min(W - hw, q.x)), q.y - R * 2.2 - 6);
+      ctx.fillText(lab, Math.max(hw, Math.min(W - hw, q.x)), q.y - Rn * 2.2 - 6);
       ctx.globalAlpha = 1;
     });
 
     // HUD
     ctx.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--font');
     ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(' + C.node + ',.75)';
-    ctx.fillText('Site map  ' + N.length + ' nodes  yaw ' + ((yaw * 57.3) % 360).toFixed(0).padStart(4, ' ') + '°', 12, H - 12);
+    ctx.fillText('Riemann sphere  ' + N.length + ' pages  longitude ' + String(((((-yaw * 57.3) % 360) + 360) % 360).toFixed(0)).padStart(3, ' ') + '°', 12, H - 12);
     ctx.textAlign = 'right';
     ctx.fillText(hover ? '▶ ' + hover.href : 'Drag · scroll · click', W - 12, H - 12);
   }
@@ -173,7 +197,7 @@
   function pick(e) {
     var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, best = null, bd = 1e9;
     N.forEach(function (n) {
-      if (!n.q) return;
+      if (!n.q || n.q.z > .3 * R) return;   // the far side cannot be picked
       var d = Math.hypot(n.q.x - mx, n.q.y - my), lim = Math.max(20, n.r * 0.3 * n.q.s * 2.6);
       if (d < lim && d < bd) { bd = d; best = n; }
     });
