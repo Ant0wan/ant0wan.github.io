@@ -2,7 +2,7 @@
 
 Interesting things I found, mostly about science: diving, caving, sailing and
 freediving; mathematics,
-chemistry, biology, geology, paleontology, computer science and literature.
+chemistry, biology, geology, computer science and literature.
 
 A static site served by GitHub Pages. Plain HTML, CSS and JavaScript: no build
 step, no framework, no dependencies (except `marked` and `highlight.js` from a
@@ -31,8 +31,10 @@ Home (index.html)
 │   ├── Mathematics: sigfigs
 │   ├── Chemistry: periodic-table → element?z=…, compounds
 │   ├── Biology
-│   ├── Geology: minerals, chronostrat
-│   ├── Paleontology: morphospace
+│   ├── Geology
+│   │   ├── Mineralogy: minerals
+│   │   ├── Stratigraphy: chronostrat
+│   │   └── Paleontology: morphospace
 │   ├── Computer Science: cheatsheets
 │   ├── Literature: books
 │   └── Physics (hidden for now)
@@ -72,7 +74,7 @@ Each section has its own faint animated background in `assets/js/bg/`:
 | `fish.js`         | home, Explore, Understand, Diving, Caving, Sailing, Freediving, Biology | `?fish=debug` |
 | `math.js`         | Mathematics, sigfigs             | `?math=debug` |
 | `orbitals.js`     | Chemistry, compounds             | `?orbitals=debug` |
-| `geo-section.js`  | Geology, minerals, chronostrat   | `?section=debug` |
+| `geo-section.js`  | Geology, mineralogy, minerals, stratigraphy, chronostrat | `?section=debug` |
 | `tree-of-life.js` | Paleontology, morphospace        | `?tree=debug` |
 | `cs.js`           | Computer Science, cheatsheets, About me | `?cs=debug` |
 | `book-pages.js`   | Literature, books                | `?pages=debug` |

@@ -20,7 +20,7 @@ document.addEventListener('DOMContentLoaded', function () {
     ['oxide and hydroxide', 'Oxides and Hydroxides', 'Metals bound to oxygen or to hydroxide: hard gems, the ores of iron, titanium, tin and uranium, and ice.']
   ];
   var toc = document.getElementById('toc');
-  toc.insertAdjacentHTML('beforeend', '<li><span class="num">2.4.1.1</span><span><a href="#lattices">Crystal Systems and Bravais Lattices</a><span class="desc">7 systems, 14 lattices</span></span></li>');
+  toc.insertAdjacentHTML('beforeend', '<li><span class="num">2.4.1.1.1</span><span><a href="#lattices">Crystal Systems and Bravais Lattices</a><span class="desc">7 systems, 14 lattices</span></span></li>');
   var host = document.getElementById('classes');
   function composition(f) {
     var n = CP.count(f), m = CP.molarMass(f), syms = Object.keys(n);
@@ -40,7 +40,7 @@ document.addEventListener('DOMContentLoaded', function () {
     return d;
   }
   var blocks = CLASSES.map(function (c, i) {
-    var items = MN.list.filter(function (m) { return m.cls === c[0]; }), no = '2.4.1.' + (i + 2);
+    var items = MN.list.filter(function (m) { return m.cls === c[0]; }), no = '2.4.1.1.' + (i + 2);
     toc.insertAdjacentHTML('beforeend', '<li><span class="num">' + no + '</span><span><a href="#' + c[0].replace(/ /g, '-') + '">' + c[1] + '</a><span class="desc">' + items.length + ' mineral' + (items.length > 1 ? 's' : '') + '</span></span></li>');
     var sec = document.createElement('section'); sec.id = c[0].replace(/ /g, '-');
     sec.innerHTML = '<h2 class="section"><span class="no">' + no + '</span>' + c[1] + '</h2><p class="mn-intro">' + c[2] + '</p>';
