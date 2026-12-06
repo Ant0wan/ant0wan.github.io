@@ -1,12 +1,21 @@
-/* Site map for the home page, drawn on a Riemann sphere (the Poincaré sphere of a polarisation state, or the
-   complex plane plus the point at infinity): canvas, no dependencies.
-   Home is the north pole; each level of the hierarchy lies one parallel further south, and each branch owns a
-   sector of longitude proportional to its pages. Links are geodesics: arcs of great circles.
-   Drag to rotate, hover to highlight, click a node to open the page. */
+/* Site map for the home page: canvas, no dependencies. Two views of the same tree, one chosen at random on each
+   load (add ?map=sphere or ?map=disk to the address to force one).
+   Riemann sphere: Home is the north pole; each level lies one parallel further south, and each branch owns a
+   sector of longitude proportional to its pages. Links are geodesics: arcs of great circles. Drag to rotate.
+   Poincare disk: the hyperbolic plane, whose room grows exponentially with the distance, so a tree fits without
+   crowding; Home starts at the centre, links are geodesics (circles meeting the edge at right angles), and
+   dragging moves the focus by a hyperbolic translation (a Moebius transformation of the disk).
+   Hover to highlight, click a node to open the page. */
 (function () {
   var cv = document.getElementById('sitemap');
   if (!cv) return;
   var ctx = cv.getContext('2d');
+  var DISK = /[?&]map=disk/.test(location.search) || (!/[?&]map=sphere/.test(location.search) && Math.random() < .5);
+  var hintEl = document.querySelector('.sitemap-hint');
+  if (DISK) {
+    cv.setAttribute('aria-label', 'Interactive map of the site drawn on the Poincar\u00e9 disk, the hyperbolic plane: links are geodesics. Drag to move the focus, click a node to open the page. The same links are listed under Contents.');
+    if (hintEl) hintEl.innerHTML = 'Poincar&eacute;&rsquo;s disk (1882). Drag to move the focus &middot; click a node to open it.';
+  }
 
   // ---- graph ----------------------------------------------------------
   var N = [
@@ -52,11 +61,15 @@
   function leaves(n) { return n.kids.length ? n.kids.reduce(function (t, k) { return t + leaves(k); }, 0) : 1; }
   function place(n, depth, a0, a1) {                    // longitude sector [a0, a1] for n and its subtree
     var th = COLAT[Math.min(depth, COLAT.length - 1)] * Math.PI, ph = (a0 + a1) / 2;
+    n.ph = ph; n.depth = depth;
     n.u = [Math.sin(th) * Math.cos(ph), Math.cos(th), Math.sin(th) * Math.sin(ph)];
     var tot = leaves(n), a = a0;
     n.kids.forEach(function (k) { var w = (a1 - a0) * leaves(k) / tot; place(k, depth + 1, a, a + w); a += w; });
   }
   place(by.home, 0, 0, 2 * Math.PI);
+  // the same tree in the Poincare disk: hyperbolic distance RHO from Home by level, same sector of angle
+  var RHO = [0, 1.1, 2.0, 2.9, 3.8];
+  N.forEach(function (n) { var r = Math.tanh(RHO[Math.min(n.depth, RHO.length - 1)] / 2); n.z0 = [r * Math.cos(n.ph), r * Math.sin(n.ph)]; });
   var edges = N.filter(function (n) { return n.p; }).map(function (n) { return [by[n.p], n]; });
   // branches for the running light: the path from Home to a page with no sub-pages
   var tips = N.filter(function (n) { return !n.kids.length; });
@@ -78,7 +91,7 @@
   // ---- state ----------------------------------------------------------
   var W = 0, H = 0, dpr = 1;
   var yaw = -0.5, pitch = 0.35, vyaw = 0.003, zoom = .72;
-  var drag = null, moved = 0, hover = null, t0 = performance.now(), visible = true;
+  var manual = false, drag = null, moved = 0, hover = null, t0 = performance.now(), visible = true;
   var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduce) vyaw = 0;
 
@@ -113,7 +126,7 @@
     }
   }
 
-  function draw(now) {
+  function drawSphere(now) {
     var C = col(), t = Math.max(0, (now - t0) / 1000); // the first frame's timestamp can precede t0
     ctx.clearRect(0, 0, W, H);
     var i, j, k;
@@ -185,9 +198,107 @@
     ctx.fillText(hover ? '▶ ' + hover.href : 'Drag · scroll · click', W - 12, H - 12);
   }
 
+
+  // ---- Poincare disk ----------------------------------------------------
+  // complex numbers are [re, im]; the view is the Moebius map z -> (a z + b) / (conj(b) z + conj(a)), |a|^2 - |b|^2 = 1
+  function cm(p, q) { return [p[0] * q[0] - p[1] * q[1], p[0] * q[1] + p[1] * q[0]]; }
+  function cd(p, q) { var m = q[0] * q[0] + q[1] * q[1]; return [(p[0] * q[0] + p[1] * q[1]) / m, (p[1] * q[0] - p[0] * q[1]) / m]; }
+  function cj(p) { return [p[0], -p[1]]; }
+  function ca(p, q) { return [p[0] + q[0], p[1] + q[1]]; }
+  var view = { a: [1, 0], b: [0, 0] };
+  function mob(z) { return cd(ca(cm(view.a, z), view.b), ca(cm(cj(view.b), z), cj(view.a))); }
+  function renorm() { var k = Math.sqrt(view.a[0] * view.a[0] + view.a[1] * view.a[1] - view.b[0] * view.b[0] - view.b[1] * view.b[1]); view.a = [view.a[0] / k, view.a[1] / k]; view.b = [view.b[0] / k, view.b[1] / k]; }
+  function viewTranslate(d) {                            // move the point d to the centre
+    var a = ca(view.a, cm([-d[0], -d[1]], cj(view.b))), b = ca(view.b, cm([-d[0], -d[1]], cj(view.a)));
+    view.a = a; view.b = b; renorm();
+  }
+  function viewRotate(phi) { var e = [Math.cos(phi / 2), Math.sin(phi / 2)]; view.a = cm(e, view.a); view.b = cm(e, view.b); }
+  function geo(w1, w2, t) {                              // the point a fraction t along the geodesic from w1 to w2
+    var u = cd(ca(w2, [-w1[0], -w1[1]]), ca([1, 0], cm([-w1[0], w1[1]], w2))), r = Math.hypot(u[0], u[1]);
+    if (r < 1e-9) return w1;
+    var k = Math.tanh(t * Math.atanh(Math.min(r, .999999))) / r, p = [u[0] * k, u[1] * k];
+    return cd(ca(p, w1), ca([1, 0], cm(cj(w1), p)));
+  }
+  var RD = 200, CX = 0, CY = 0;
+  function S(w) { return { x: CX + w[0] * RD, y: CY + w[1] * RD, s: .25 + .9 * (1 - w[0] * w[0] - w[1] * w[1]), z: 0 }; }
+  function dpoly(ws, C, a, lw) {
+    ctx.strokeStyle = 'rgba(' + C + ',' + a + ')'; ctx.lineWidth = lw; ctx.beginPath();
+    ws.forEach(function (w, i) { var q = S(w); if (i) ctx.lineTo(q.x, q.y); else ctx.moveTo(q.x, q.y); });
+    ctx.stroke();
+  }
+  function drawDisk(now) {
+    var C = col(), t = Math.max(0, (now - t0) / 1000), i, j, k;
+    ctx.clearRect(0, 0, W, H);
+    RD = Math.max(60, Math.min(W / 2, H / 2) - 18); CX = W / 2; CY = H / 2;
+
+    // the edge of the disk (infinity), the circles of constant hyperbolic distance from Home, and the geodesics through Home
+    ctx.strokeStyle = 'rgba(' + C.line + ',.5)'; ctx.lineWidth = 1.4; ctx.beginPath(); ctx.arc(CX, CY, RD, 0, 6.283); ctx.stroke();
+    RHO.slice(1).forEach(function (rho) {
+      var ws = [], r = Math.tanh(rho / 2);
+      for (j = 0; j <= 96; j++) ws.push(mob([r * Math.cos(j * Math.PI / 48), r * Math.sin(j * Math.PI / 48)]));
+      dpoly(ws, C.line, .14, .8);
+    });
+    for (i = 0; i < 12; i++) {
+      var ws2 = [], an = i * Math.PI / 6;
+      for (j = 0; j <= 40; j++) { var r2 = Math.tanh(j * .12 / 2 * 1.0); ws2.push(mob([r2 * Math.cos(an), r2 * Math.sin(an)])); }
+      dpoly(ws2, C.line, .12, .8);
+    }
+
+    N.forEach(function (n) { n.w = mob(n.z0); n.q = S(n.w); });
+
+    // links: geodesics
+    edges.forEach(function (e) {
+      var hot = hover && (hover === e[0] || hover === e[1]), arc = [];
+      for (k = 0; k <= 20; k++) arc.push(geo(e[0].w, e[1].w, k / 20));
+      dpoly(arc, hot ? C.hot : C.line, hot ? 1 : .6, hot ? 2.2 : 1.3);
+    });
+
+    // light running from Home out along one branch to its tip
+    if (!reduce && !lights.length && t >= nextLight) {
+      var path = branch(); lights.push({ path: path, t0: t }); nextLight = t + (path.length - 1 + LIGHT_LEN) / LIGHT_SPEED + .4 + Math.random() * .8;
+    }
+    lights = lights.filter(function (L) { return (t - L.t0) * LIGHT_SPEED < L.path.length - 1 + LIGHT_LEN; });
+    lights.forEach(function (L) {
+      var head = (t - L.t0) * LIGHT_SPEED, tail = head - LIGHT_LEN;
+      for (k = 0; k < L.path.length - 1; k++) {
+        var s0 = Math.max(tail, k), s1 = Math.min(head, k + 1);
+        if (s1 <= s0) continue;
+        var n = 8, prev = S(geo(L.path[k].w, L.path[k + 1].w, s0 - k));
+        for (j = 1; j <= n; j++) {
+          var s = s0 + (s1 - s0) * j / n, q = S(geo(L.path[k].w, L.path[k + 1].w, s - k));
+          ctx.strokeStyle = 'rgba(' + C.hot + ',' + (.9 * Math.max(0, (s - tail) / LIGHT_LEN)) + ')'; ctx.lineWidth = 2.4; ctx.lineCap = 'round';
+          ctx.beginPath(); ctx.moveTo(prev.x, prev.y); ctx.lineTo(q.x, q.y); ctx.stroke(); prev = q;
+        }
+      }
+    });
+
+    // nodes, small ones (near the edge) first
+    var order = N.slice().sort(function (p, q) { return p.q.s - q.q.s; });
+    order.forEach(function (n) {
+      var q = n.q, hot = hover === n, c2 = n.w[0] * n.w[0] + n.w[1] * n.w[1], fog = Math.max(.35, 1 - c2);
+      var Rn = n.r * 0.3 * q.s * (hot ? 1.35 : 1), rgb = hot ? C.hot : C.node;
+      ctx.fillStyle = 'rgba(' + rgb + ',' + Math.min(1, fog + .25) + ')';
+      ctx.beginPath(); ctx.arc(q.x, q.y, Math.max(1.5, Rn * .9), 0, 6.283); ctx.fill();
+      if (!hot && c2 > .9) return;                       // too close to the edge to label
+      ctx.font = (hot ? '600 ' : '') + Math.round(9 + 4 * Math.min(q.s, 1.2)) + 'px ' + getComputedStyle(document.body).getPropertyValue('--font');
+      ctx.textAlign = 'center'; ctx.fillStyle = hot ? 'rgb(' + C.hot + ')' : C.ink;
+      ctx.globalAlpha = hot ? 1 : Math.max(.45, Math.min(1, fog + .3));
+      var hw = ctx.measureText(n.label).width / 2 + 8;
+      ctx.fillText(n.label, Math.max(hw, Math.min(W - hw, q.x)), q.y - Rn * 2.2 - 6);
+      ctx.globalAlpha = 1;
+    });
+
+    ctx.font = '11px ' + getComputedStyle(document.body).getPropertyValue('--font');
+    ctx.textAlign = 'left'; ctx.fillStyle = 'rgba(' + C.node + ',.75)';
+    ctx.fillText('Poincaré disk  ' + N.length + ' pages  curvature −1', 12, H - 12);
+    ctx.textAlign = 'right';
+    ctx.fillText(hover ? '▶ ' + hover.href : 'Drag · click', W - 12, H - 12);
+  }
+  function draw(now) { if (DISK) drawDisk(now); else drawSphere(now); }
+
   function frame(now) {
     if (visible) {
-      if (!drag) { yaw += vyaw * (hover ? .15 : 1); }
+      if (!drag && !manual) { if (DISK) { if (!reduce) viewRotate(.0025 * (hover ? .15 : 1)); } else yaw += vyaw * (hover ? .15 : 1); }   // the turning stops for good once the visitor takes hold
       draw(now);
     }
     requestAnimationFrame(frame);
@@ -197,7 +308,7 @@
   function pick(e) {
     var r = cv.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top, best = null, bd = 1e9;
     N.forEach(function (n) {
-      if (!n.q || n.q.z > .3 * R) return;   // the far side cannot be picked
+      if (!n.q || (!DISK && n.q.z > .3 * R)) return;   // the far side cannot be picked
       var d = Math.hypot(n.q.x - mx, n.q.y - my), lim = Math.max(20, n.r * 0.3 * n.q.s * 2.6);
       if (d < lim && d < bd) { bd = d; best = n; }
     });
@@ -206,8 +317,9 @@
   cv.addEventListener('pointerdown', function (e) { drag = { x: e.clientX, y: e.clientY }; moved = 0; cv.setPointerCapture(e.pointerId); });
   cv.addEventListener('pointermove', function (e) {
     if (drag) {
-      var dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy);
-      yaw += dx * .008; pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * .006)); vyaw = dx ? Math.sign(dx) * .003 : vyaw;
+      var dx = e.clientX - drag.x, dy = e.clientY - drag.y; moved += Math.abs(dx) + Math.abs(dy); if (moved >= 6) manual = true;
+      if (DISK) { var dl = [-dx / RD, -dy / RD], m = Math.hypot(dl[0], dl[1]); if (m > .5) dl = [dl[0] * .5 / m, dl[1] * .5 / m]; viewTranslate(dl); }
+      else yaw += dx * .008; if (!DISK) pitch = Math.max(-1.2, Math.min(1.2, pitch + dy * .006)); vyaw = dx ? Math.sign(dx) * .003 : vyaw;
       drag.x = e.clientX; drag.y = e.clientY;
     } else { hover = pick(e); cv.style.cursor = hover ? 'pointer' : 'grab'; }
   });
